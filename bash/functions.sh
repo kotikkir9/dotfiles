@@ -3,8 +3,19 @@ install-starship() {
 }
 
 explorer() {
-    nohup dolphin "${1:-.}" >/dev/null 2>&1 &
+    # nohup dolphin "${1:-.}" >/dev/null 2>&1 &
+    nohup pcmanfm "${1:-.}" >/dev/null 2>&1 &
 }
+
+if command -v yazi>/dev/null 2>&1; then
+    function y() {
+        local tmp="$(mktemp -t "yazi-cwd.XXXXXX")" cwd
+        command yazi "$@" --cwd-file="$tmp"
+        IFS= read -r -d '' cwd < "$tmp"
+        [ "$cwd" != "$PWD" ] && [ -d "$cwd" ] && builtin cd -- "$cwd"
+        command rm -f -- "$tmp"
+    }
+fi
 
 # # ex - archive extractor
 # # usage: ex <file>
